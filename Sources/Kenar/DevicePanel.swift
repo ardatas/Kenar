@@ -76,6 +76,14 @@ struct FeelPanel: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 9)
             TableRule()
+            SwitchRow(title: "Two-finger side swipes", isOn: model.toggle(\.stackedEdges))
+                .disabled(!model.wantsPointer)
+            Text(model.wantsPointer
+                 ? "Place one finger above the other on either side edge and slide together. One-finger swipes still work."
+                 : "Turn on pointer protection in General to use two fingers.")
+                .font(.roman(15)).foregroundStyle(Color.soft)
+                .fixedSize(horizontal: false, vertical: true).padding(.bottom, 9)
+            TableRule()
             SwitchRow(title: "Require Fn or Control to start a swipe", isOn: model.toggle(\.gated))
             SwitchRow(title: "Precision mode (quarter speed)", isOn: model.toggle(\.precision))
             SwitchRow(title: "Scale corners with edge width", isOn: model.toggle(\.linkedCorners))

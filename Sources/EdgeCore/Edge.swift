@@ -109,6 +109,7 @@ public struct Options: Sendable, Equatable {
 
 /// Position is normalized on the physical trackpad, with y increasing upward.
 public struct Sample: Sendable {
+    public var second: Finger?
     public var count: Int
     public var path: Int
     public var x: Double
@@ -154,6 +155,7 @@ public struct Recognizer: Sendable {
         func across(_ p: Sample) -> Double { route.side.horizontal ? p.y : p.x }
     }
 
+    private var stack: Stacked?
     private var stroke: Stroke?
     private var blocked = false
     public init() {}
@@ -173,22 +175,45 @@ public struct Recognizer: Sendable {
     public mutating func cancel() -> Motion {
         let hadStroke = stroke != nil
         stroke = nil
+        stack = nil
         blocked = true
         return hadStroke ? .end : .none
     }
 
-    public mutating func feed(_ p: Sample, options: Options) -> Motion {
+    public mutating func feed(_ input: Sample, options: Options) -> Motion {
+        var p = input
         if p.count == 0 {
             let result = cancel()
             blocked = false
             return result
         }
         guard !blocked else { return .none }
-        guard p.count == 1, !p.dragging, p.time.isFinite,
-              (0...1).contains(p.x), (0...1).contains(p.y) else { return cancel() }
+        guard !p.dragging, p.time.isFinite else { return cancel() }
+        if p.count == 2 {
+            guard let pair = Stacked(p, width: options.width, continuing: stack != nil) else { return cancel() }
+            if let stack {
+                let committed = stroke?.delivered != nil || stroke?.gate?.direction != nil
+                guard pair.follows(stack, committed: committed) else { return cancel() }
+            } else {
+                // Fingers often land on adjacent frames. Rebase at the midpoint
+                // only before the single touch has delivered any command.
+                if let s = stroke {
+                    guard p.allowEdgeStart, p.activeBand.includes(pair.midpoint(p).y),
+                          options[pair.side].target == s.route.target,
+                          s.route.side == pair.side, s.delivered == nil, s.gate?.direction == nil,
+                          p.time >= s.previous.time, p.time - s.start.time <= 0.12,
+                          pair.includes(s.start) else { return cancel() }
+                    stroke = nil
+                }
+                stack = pair
+            }
+            p = pair.midpoint(p)
+        } else {
+            guard p.count == 1, stack == nil, (0...1).contains(p.x), (0...1).contains(p.y) else { return cancel() }
+        }
         guard var s = stroke else {
             guard p.allowEdgeStart else { return cancel() }
-            let horizontal = options.horizontalRoute(p.y)
+            let horizontal = stack == nil ? options.horizontalRoute(p.y) : nil
             let vertical = p.activeBand.includes(p.y) ? options.verticalRoute(p.x, overlap: horizontal != nil) : nil
             guard let route = vertical ?? horizontal else { return cancel() }
             stroke = Stroke(route: route, alternate: vertical == nil ? nil : horizontal,

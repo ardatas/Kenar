@@ -26,7 +26,7 @@ Right-click the menu bar icon to stop, resume or quit. Hover over it to see the 
 
 ## Cursor and click protection
 
-Protection starts on the first eligible touch, before the movement threshold. Kenar holds the pointer at its starting position and blocks new button presses with their matching drags and releases. An existing drag continues. A second finger or a swipe away from the edge cancels the gesture. An external mouse shares the system pointer and may be affected during the hold.
+Protection starts on the first eligible touch, before the movement threshold. Kenar holds the pointer at its starting position and blocks new button presses with their matching drags and releases. An existing drag continues. By default, a second finger or a swipe away from the edge cancels the gesture. An external mouse shares the system pointer and may be affected during the hold.
 
 Lifting your finger releases the pointer immediately. After a recognised swipe or an assigned corner touch, Kenar blocks delayed clicks for another 60 ms. A new centre touch ends that interval. If touch data stops arriving, the hold expires after 125 ms.
 
@@ -120,6 +120,12 @@ Use **Profiles → Add starter profiles** to add missing profiles later. Put the
 Mode, pointer protection, the on-screen indicator, the saved layout and preferences under **Gestures** and **Devices** apply across apps.
 
 ## Settings
+
+### Two-finger side swipes
+
+In **Settings → Gestures**, enable **Two-finger side swipes** with pointer protection on. Place two fingers vertically, one above the other, in the same left or right strip. Slide both together up or down. Lift both before starting another gesture. The default is off. This works alongside single-finger swipes and respects each profile’s edge assignments, width, direction and sensitivity. The midpoint sets the swipe start area. The pair must start within the configured width. This does not widen either edge.
+
+Ordinary two-finger scrolling elsewhere, the top and bottom edges, corner taps, Magic Mouse and Scale keep their existing behavior. The optional pair input depends on the private macOS trackpad contact layout. If a hardware or OS change prevents recognition, turn the switch off.
 
 ### General
 

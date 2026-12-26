@@ -13,6 +13,19 @@ private func capture(_ token: UInt64, _ count: Int32, _ path: Int32, _ x: Float,
     }
 }
 
+private func capturePair(_ token: UInt64, _ first: Int32, _ x: Float, _ y: Float,
+                         _ second: Int32, _ x2: Float, _ y2: Float, _ time: Double) {
+    DispatchQueue.main.async {
+        guard let session = Session.listening, token == session.generation else { return }
+        var sample = Sample(count: 2, path: Int(first), x: Double(x), y: Double(y),
+                            time: time, dragging: NSEvent.pressedMouseButtons != 0)
+        if session.feel.stackedEdges && session.pointerReady {
+            sample.second = Finger(path: Int(second), x: Double(x2), y: Double(y2))
+        }
+        session.accept(sample)
+    }
+}
+
 private func captureScale(_ token: UInt64, _ count: Int32, _ path: Int32,
                           _ pressure: Float, _ time: Double) {
     DispatchQueue.main.async {
@@ -399,7 +412,7 @@ private func captureForce(_ token: UInt64, _ value: Float, _ time: Double) {
         cancelStroke()
         feel[keyPath: key] = value
         defaults.set(feel.values, forKey: "feel.v5")
-        if old != feel.devices { restart() }
+        if old != feel.devices || key == \.stackedEdges { restart() }
         else { onStatus?() }
     }
 
@@ -648,7 +661,9 @@ private func captureForce(_ token: UInt64, _ value: Float, _ time: Double) {
         guard needsStream, mode != .paused, (visible || mode == .live),
               !(mode == .live && conflict) else { return }
         Session.listening = self
-        let result = KNStartForDevice(generation, capture, feel.devices)
+        let result = feel.stackedEdges
+            ? KNStartWithPairs(generation, capture, feel.devices, capturePair)
+            : KNStartForDevice(generation, capture, feel.devices)
         switch result {
         case KNReady:
             connected = true
@@ -903,7 +918,7 @@ private func captureForce(_ token: UInt64, _ value: Float, _ time: Double) {
         if wantsPointer {
             // With protection enabled, never fall back to live, unprotected writes.
             guard pointerReady else { return }
-            if sample.count == 1 && !pointer.installed {
+            if (sample.count == 1 || sample.second != nil) && !pointer.installed {
                 cancelStroke()
                 pointerReady = false
                 onStatus?()
@@ -913,7 +928,7 @@ private func captureForce(_ token: UInt64, _ value: Float, _ time: Double) {
             // tap. It must not be mistaken for a pre-existing, genuine drag.
             if pointer.holding { sample.dragging = false }
         }
-        if !receivedContact && sample.count == 1 && sample.x.isFinite && sample.y.isFinite {
+        if !receivedContact && (sample.count == 1 || sample.second != nil) && sample.x.isFinite && sample.y.isFinite {
             receivedContact = true
         }
         // Reject queued events before the 125 ms cursor lease expires.
@@ -922,7 +937,7 @@ private func captureForce(_ token: UInt64, _ value: Float, _ time: Double) {
             cancelStroke()
             return
         }
-        if sample.count == 1 {
+        if sample.count == 1 || sample.second != nil {
             let flags = NSEvent.modifierFlags
             sample.allowEdgeStart = !feel.gated || flags.contains(.control) || flags.contains(.function)
             sample.precise = feel.precision || flags.contains([.shift, .option])

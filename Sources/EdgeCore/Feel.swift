@@ -18,6 +18,7 @@ public enum ActiveBand: String, CaseIterable, Sendable {
 public struct Feel: Equatable, Sendable {
     public var band: ActiveBand = .all
     public var precision = false
+    public var stackedEdges = false
     public var gated = false
     public var haptics = true
     public var micMarker = true
@@ -29,6 +30,7 @@ public struct Feel: Equatable, Sendable {
     public init(values: [String: Any] = [:]) {
         band = ActiveBand(rawValue: values["band"] as? String ?? "") ?? .all
         precision = values["precision"] as? Bool ?? false
+        stackedEdges = values["stackedEdges"] as? Bool ?? false
         gated = values["gated"] as? Bool ?? false
         haptics = values["haptics"] as? Bool ?? true
         micMarker = values["micMarker"] as? Bool ?? true
@@ -38,7 +40,7 @@ public struct Feel: Equatable, Sendable {
         nativeHUD = values["nativeHUD"] as? Bool ?? true
     }
     public var values: [String: Any] {
-        ["band": band.rawValue, "precision": precision, "gated": gated, "haptics": haptics,
+        ["band": band.rawValue, "stackedEdges": stackedEdges, "precision": precision, "gated": gated, "haptics": haptics,
          "micMarker": micMarker, "mouse": mouse, "external": external,
          "linkedCorners": linkedCorners, "nativeHUD": nativeHUD]
     }
