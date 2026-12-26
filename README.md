@@ -1,3 +1,5 @@
+https://github.com/user-attachments/assets/5d593d27-78e7-40d4-adc2-53782dbbafe4
+
 # Kenar 0.8.0
 
 Kenar is a menu bar app for Apple silicon Macs running macOS 14 or later. Slide one finger along a trackpad edge to adjust a level or send a command. Double-tap a corner to run a shortcut.
