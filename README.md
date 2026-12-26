@@ -121,11 +121,19 @@ Mode, pointer protection, the on-screen indicator, the saved layout and preferen
 
 ## Settings
 
-### Two-finger side swipes
+### Side swipes
 
-In **Settings → Gestures**, enable **Two-finger side swipes** with pointer protection on. Place two fingers vertically, one above the other, in the same left or right strip. Slide both together up or down. Lift both before starting another gesture. The default is off. This works alongside single-finger swipes and respects each profile’s edge assignments, width, direction and sensitivity. The midpoint sets the swipe start area. The pair must start within the configured width. This does not widen either edge.
+Choose the finger count for the left and right trackpad edges in **Settings → Gestures → Side swipes**.
 
-Ordinary two-finger scrolling elsewhere, the top and bottom edges, corner taps, Magic Mouse and Scale keep their existing behavior. The optional pair input depends on the private macOS trackpad contact layout. If a hardware or OS change prevents recognition, turn the switch off.
+| Mode | Side edge controls |
+| --- | --- |
+| One finger (default) | Use one finger. Two fingers scroll normally. |
+| Two fingers | Slide two fingers together. A single finger leaves the pointer free. |
+| Both | Either a one-finger or a stacked two-finger swipe works. |
+
+For a two-finger swipe, enable pointer protection, then place one finger above the other inside the same side strip. Slide both together up or down. Lift both before the next gesture. The midpoint sets the swipe start area. The selected mode applies across profiles and preserves each profile’s width, direction, sensitivity and actions.
+
+Top and bottom swipes, corner taps, Magic Mouse and Scale keep their existing behavior. Two-finger recognition depends on the private macOS trackpad contact layout. Choose **One finger** to disable it.
 
 ### General
 

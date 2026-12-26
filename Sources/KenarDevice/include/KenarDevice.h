@@ -17,7 +17,7 @@ enum KNDeviceMask { KNExternalTrackpad = 1, KNMagicMouse = 2, KNBuiltInTrackpad 
 // device flags. KNReady means at least one device started, not necessarily all.
 enum KNResult KNStart(uint64_t generation, KNHandler handler);
 enum KNResult KNStartForDevice(uint64_t generation, KNHandler handler, int32_t extras);
-enum KNResult KNStartWithPairs(uint64_t generation, KNHandler handler, int32_t extras, KNPairHandler pair);
+enum KNResult KNStartWithPairs(uint64_t generation, KNHandler handler, int32_t extras, KNPairHandler pair, KNHandler mouse);
 int32_t KNActiveDevices(void);
 int32_t KNAvailableDevices(int32_t extras);
 void KNStop(void);

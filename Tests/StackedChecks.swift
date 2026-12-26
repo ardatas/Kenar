@@ -22,6 +22,7 @@ private final class SimulatedLevels: Controls {
                   reverse: Bool = false, time: Double = 1.03) -> Sample {
             var p = Sample(count: 2, path: reverse ? 2 : 1, x: reverse ? x + dx : x,
                            y: reverse ? y + gap : y, time: time)
+            p.sideFingers = .both
             p.second = Finger(path: reverse ? 1 : 2, x: reverse ? x : x + dx, y: reverse ? y : y + gap)
             return p
         }
@@ -107,6 +108,63 @@ private final class SimulatedLevels: Controls {
                 }
             }
         }
+        // Replay identical contacts through all modes. A leading single touch
+        // in two-finger mode must not claim the pointer or move a level.
+        for mode in SideFingers.allCases {
+            for x in [0.02, 0.98] {
+                for paired in [false, true] {
+                    var engine = Adjustment()
+                    let output = SimulatedLevels()
+                    let enabled = paired ? mode != .one : mode != .two
+                    func send(_ sample: Sample) -> Update {
+                        var input = sample
+                        input.sideFingers = mode
+                        return engine.feed(input, options: options, mode: .live, practice: [:], controls: output)
+                    }
+                    func single(_ y: Double, time: Double = 1) -> Sample {
+                        Sample(count: 1, path: 1, x: x, y: y, time: time)
+                    }
+                    check(send(single(0.4)) == .idle)
+                    check((engine.tracking == nil) == (mode == .two))
+                    if paired { _ = send(pair(x, 0.4)) }
+                    _ = send(paired ? pair(x, 0.49, reverse: true) : single(0.49, time: 1.04))
+                    check(engine.adjusting == enabled)
+                    check(output.writes.count == (enabled ? 1 : 0))
+                    if paired {
+                        _ = send(single(0.6, time: 1.08))
+                        check(engine.tracking == nil)
+                        check(output.writes.count == (enabled ? 1 : 0))
+                    }
+                    _ = send(lift)
+                    check(engine.tracking == nil)
+                    _ = send(pair(x, 0.4))
+                    _ = send(pair(x, 0.32))
+                    check(engine.adjusting == (mode != .one))
+                }
+            }
+            for (y, target) in [(0.01, PadEdge.pages), (0.99, .tabs)] {
+                var horizontal = Recognizer()
+                var p = Sample(count: 1, path: 1, x: 0.5, y: y, time: 1)
+                p.sideFingers = mode
+                check(horizontal.feed(p, options: options) == .armed(target))
+                p.x += 0.13
+                check(horizontal.feed(p, options: options) == .command(target, .positive))
+            }
+        }
+        var pending = Recognizer()
+        var single = Sample(count: 1, path: 1, x: 0.02, y: 0.4, time: 1)
+        single.sideFingers = .two
+        var late = pair(0.02, 0.4, time: 1.3)
+        late.sideFingers = .two
+        check(pending.feed(single, options: options) == .none)
+        check(pending.feed(late, options: options) == .none)
+        check(pending.feed(lift, options: options) == .none)
+        single.x = 0.5
+        check(pending.feed(single, options: options) == .none)
+        late.time = 1.05
+        check(pending.feed(late, options: options) == .none)
+        check(pending.feed(lift, options: options) == .none)
+        check(pending.feed(late, options: options) == .armed(.left))
         print("PASS · \(count) stacked edge checks")
     }
 }

@@ -244,7 +244,12 @@ static void checkFrames(void) {
     emit(laptop, NULL, 0);
 }
 
-static int pairs;
+static int pairs, mouseFrames;
+static void captureMouse(uint64_t generation, int32_t count, int32_t path,
+                         float x, float y, double uptime) {
+    ++mouseFrames;
+    capture(generation, count, path, x, y, uptime);
+}
 static void capturePair(uint64_t token, int32_t a, float x, float y,
                         int32_t b, float x2, float y2, double time) {
     assert(token == 42 && time > 0 && a == 7 && b == 9);
@@ -258,7 +263,7 @@ static void checkPairs(void) {
     ContactPrefix b = {.frame=22, .phase=4, .path=9, .x=.02f, .y=.54f};
     memcpy(raw, &a, sizeof(a));
     memcpy(raw + 96, &b, sizeof(b));
-    assert(KNStartWithPairs(42, capture, 3, capturePair) == KNReady);
+    assert(KNStartWithPairs(42, capture, 3, capturePair, captureMouse) == KNReady);
     int prior = seen;
     b.phase = 2; memcpy(raw + 96, &b, sizeof(b));
     emit(laptop, raw, 2);
@@ -269,7 +274,9 @@ static void checkPairs(void) {
     emit(laptop, raw, 3);
     assert(pairs == 1 && contacts == 2);
     emit(laptop, NULL, 0);
+    assert(mouseFrames == 0);
     emit(mouse, raw, 2);
+    assert(mouseFrames == 1);
     assert(pairs == 1 && contacts == 2);
     emit(mouse, NULL, 0);
     emit(external, raw, 2);

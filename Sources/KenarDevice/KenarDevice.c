@@ -81,6 +81,7 @@ typedef struct {
 typedef struct {
     KNHandler handler;
     KNPairHandler pair;
+    KNHandler mouse;
     uint64_t generation;
     uintptr_t tokens[slotCount];
     bool down[slotCount];
@@ -178,7 +179,9 @@ static void routeFrame(uintptr_t token, int32_t count, int32_t path, float x, fl
             return;
         }
     }
-    routing.handler(routing.generation, count, path, x, y, now);
+    // Magic Mouse is single-touch here, independent of trackpad preferences.
+    KNHandler send = kinds[slot] == KNMagicMouse && routing.mouse ? routing.mouse : routing.handler;
+    send(routing.generation, count, path, x, y, now);
 }
 
 // Independent of normal gesture arbitration. No external, stale or synthetic
@@ -369,16 +372,16 @@ enum KNResult KNStart(uint64_t generation, KNHandler handler) {
 }
 
 enum KNResult KNStartForDevice(uint64_t generation, KNHandler handler, int32_t extras) {
-    return KNStartWithPairs(generation, handler, extras, NULL);
+    return KNStartWithPairs(generation, handler, extras, NULL, NULL);
 }
 
-enum KNResult KNStartWithPairs(uint64_t generation, KNHandler handler, int32_t extras, KNPairHandler pair) {
+enum KNResult KNStartWithPairs(uint64_t generation, KNHandler handler, int32_t extras, KNPairHandler pair, KNHandler mouse) {
     KNStop();
     if (!handler || (extras & ~(KNExternalTrackpad | KNMagicMouse))) return KNStartFailed;
     if (!loadPad()) return KNMissingAPI;
     CFArrayRef list = mt.list();
     if (!list) return KNNoPad;
-    Routing next = { .handler = handler, .pair = pair, .generation = generation, .owner = -1, .previous = -1 };
+    Routing next = { .handler = handler, .pair = pair, .mouse = mouse, .generation = generation, .owner = -1, .previous = -1 };
     enum KNResult status = KNNoPad;
     for (CFIndex index = 0; index < CFArrayGetCount(list); ++index) {
         Pad pad = CFArrayGetValueAtIndex(list, index);
