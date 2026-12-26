@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Kenar · Smart Timeline",
+  "version": "0.8.0",
+  "minimum_chrome_version": "106",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxwxnyiRAILWfSJ1+vpRE0Pp76hJUp5S+rZicKI2Bhx/F110/i77jtfUlOmo1OE4/3hwMmI7UqB/MLnJkGhHcz7/Od1hW8KxmS361DrfW9HJPHtKKUzfijcFcdjOtSOdV2YQ++RCExPMYOBNNUOO7jwgSI2xvPQVgXeWrYhlSr/PPID+m1V+q7sbmRVXDzgsERcS1ld5424ditQw0E6tROqSk/rd278bc4yR9DM06UT7trEP+Nd9GbfjeETm5b+X4jf7jtsJMn3J/X3lXdm5Rt7mjyixFa2fuYb+byYAvrtXQOJ9cskPbnEvjHHfSgUayRAIt4OrlaWbS4/R2ZpF+6QIDAQAB",
+  "description": "Use Kenar's trackpad edge to seek through YouTube or a lecture video. Click the extension on a lecture page to enable it.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Kenar Timeline · Enable on this video tab"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.youtube-nocookie.com/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "video.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

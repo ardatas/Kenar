@@ -1,0 +1,26 @@
+Latin Modern Roman, version 2.004
+
+Copyright 2003, 2009 B. Jackowski and J. M. Nowacki
+(on behalf of TeX users groups).
+
+This application includes three unmodified OpenType font files from the
+Latin Modern distribution. The bundled selection is maintained separately
+from the original project and is used only within Kenar.
+
+lmroman10-regular.otf
+lmroman10-bold.otf
+lmroman10-italic.otf
+
+The original copyright notices are embedded in each font. These fonts are
+released under the GUST Font License, based on the LaTeX Project Public
+License version 1.3c or later. These font terms do not cover the Kenar code.
+
+GUST Font License
+https://ctan.org/license/gfl
+
+LaTeX Project Public License 1.3c
+https://www.latex-project.org/lppl/lppl-1-3c/
+
+Original font project and full distribution
+https://www.gust.org.pl/projects/e-foundry/latin-modern
+https://ctan.org/pkg/lm

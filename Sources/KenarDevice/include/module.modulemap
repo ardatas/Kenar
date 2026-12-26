@@ -1,0 +1,4 @@
+module KenarDevice {
+    header "KenarDevice.h"
+    export *
+}
